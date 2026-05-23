@@ -1,6 +1,6 @@
 # Reflex
 
-Reflex fixes bad agent skills from real Antigravity traces.
+Reflex is a self-improvement loop for agent harnesses. It watches a real Antigravity run, captures the execution trace, and sends that trace plus the agent's current skill files to a Google Managed Agent running a recursive language-model reflection loop. Inside the Managed Agent sandbox, `dspy.RLM` uses Gemini 3.5 Flash to analyze what went wrong, identify the bad operating procedure, and write an improved `SKILL.md` back into the local project. The result is an agent that learns from its own failed runs: bad run, trace, reflection, skill patch, better next run.
 
 In the demo, an Antigravity agent follows a stale `api-smoke-test` skill. The skill tells it to run commands, open files, and call an endpoint that do not exist anymore. The trace shows the failures clearly:
 
