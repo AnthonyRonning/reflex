@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+
+.reflex_runs/
+.venv/
+__pycache__/
+*.pyc
+
+.direnv/
+.DS_Store
