@@ -1,16 +1,22 @@
 # Reflex
 
-Reflex is a self-improvement loop for agent harnesses. It watches a real Antigravity run, captures the execution trace, and sends that trace plus the agent's current skill files to a Google Managed Agent running a recursive language-model reflection loop. Inside the Managed Agent sandbox, `dspy.RLM` uses Gemini 3.5 Flash to analyze what went wrong, identify the bad operating procedure, and write an improved `SKILL.md` back into the local project. The result is an agent that learns from its own failed runs: bad run, trace, reflection, skill patch, better next run.
+Reflex is a self-improvement loop for agent harnesses.
 
-In the demo, an Antigravity agent follows a stale `api-smoke-test` skill. The skill tells it to run commands, open files, and call an endpoint that do not exist anymore. The trace shows the failures clearly:
+It watches real Antigravity execution traces, sends the trace plus the harness's current skill files to a Google Managed Agent, and runs a recursive language-model reflection loop with Gemini 3.5 Flash to figure out what went wrong. The reflector can then edit an existing skill or author a new one, turning failed runs into better operating procedures for the next run.
+
+In our demo, Antigravity follows a stale `api-smoke-test` skill, hits missing scripts/files/endpoints, and Reflex automatically patches the harness skills so the next agent discovers the correct project command and validates successfully.
 
 - missing npm scripts
 - missing API spec/client files
 - stale API endpoint
 
-Reflex sends that trace plus the current `SKILL.md` to a Google Managed Agent. Inside the Managed Agent sandbox, `dspy.RLM` uses Gemini 3.5 Flash to diagnose the bad skill and write a corrected replacement skill. The next Antigravity run uses the fixed checklist and finds the real smoke test.
-
 ![Reflex architecture](assets/reflex-architecture.png)
+
+## How It Uses Managed Agents
+
+Reflex uses a Google Managed Agent as the hosted reflector environment. The local Reflex process mounts the Antigravity trace, current `SKILL.md` files, and reflector script into the Managed Agent sandbox using the Interactions API.
+
+Inside that Linux sandbox, the reflector installs/runs DSPy and executes `dspy.RLM` with Gemini 3.5 Flash. The Managed Agent analyzes the failed trace, identifies the harness-level failure, and returns structured JSON containing a diagnosis plus a replacement or newly authored skill.
 
 ## Demo Story
 
@@ -98,7 +104,7 @@ GET http://localhost:8787/v2/weather/current?city=sf
 
 ## Why Managed Agents
 
-Managed Agents give Reflex a hosted Linux sandbox where it can mount the trace and skill as files, install/run DSPy, and execute the RLM reflection loop. Gemini 3.5 Flash is fast and cheap enough for the recursive inner calls that RLM needs.
+Managed Agents give Reflex a hosted Linux sandbox where it can mount the trace and skill as files, install/run DSPy, and execute the RLM reflection loop. Gemini 3.5 Flash is fast enough for the recursive inner calls that RLM needs.
 
 The reliable path uses Managed Agents `environment.sources` to mount:
 
