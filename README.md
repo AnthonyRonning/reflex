@@ -1,3 +1,5 @@
+
+
 # Reflex
 
 Reflex is a self-improvement loop for agent harnesses.
@@ -38,10 +40,11 @@ Inside that Linux sandbox, the reflector installs/runs DSPy and executes `dspy.R
 
 ## Run It
 
-Copy `.env.example` to `.env.local` and fill in the keys from the hackathon:
+Create a `.env.local` file in the project root and add the required API keys:
 
-```bash
-cp .env.example .env.local
+```text
+FREE_GOOGLE_WORKSHOP_API_KEY=your_workshop_key
+FREE_GEMINI_API_KEY=your_gemini_key
 ```
 
 Reset the demo project to the bad skill:
